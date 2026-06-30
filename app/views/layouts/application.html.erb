@@ -1,6 +1,32 @@
 <!DOCTYPE html>
 <html>
   <head>
+    <!-- count document event listeners without DevTools (must run before Turbo) -->
+    <!-- or just use getEventListeners(document)['click'].length in DevTools -->
+    <script>
+      (function () {
+        if (window.__live) return;
+
+        var added = Object.create(null);
+        var removed = Object.create(null);
+        var origAdd = document.addEventListener.bind(document);
+        var origRemove = document.removeEventListener.bind(document);
+
+        document.addEventListener = function (type) {
+          added[type] = (added[type] || 0) + 1;
+          return origAdd.apply(null, arguments);
+        };
+        document.removeEventListener = function (type) {
+          removed[type] = (removed[type] || 0) + 1;
+          return origRemove.apply(null, arguments);
+        };
+
+        window.__added = function (type) { return added[type] || 0; };
+        window.__removed = function (type) { return removed[type] || 0; };
+        window.__live = function (type) { return (added[type] || 0) - (removed[type] || 0); };
+      })();
+    </script>
+
     <title><%= content_for(:title) || "Reactionview Turbo Issue" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">

@@ -1,0 +1,27 @@
+<div>
+  'click' listeners on document:
+  <br>
+  added <span id="counter-added"></span>
+  <br>
+  removed <span id="counter-removed"></span>
+  <br>
+  live <strong id="counter-live"></strong>
+  <br>
+  <br>
+</div>
+
+<script>
+  (function () {
+    function render() {
+      document.getElementById("counter-added").textContent = window.__added("click");
+      document.getElementById("counter-removed").textContent = window.__removed("click");
+      document.getElementById("counter-live").textContent = window.__live("click");
+    }
+
+    if (!window.__abc) {
+      window.__abc = setInterval(render, 250);
+    }
+
+    render();
+  })();
+</script>
